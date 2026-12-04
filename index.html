@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Merge Sort Visualizer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<h2>Product Sorting Visualizer</h2>
+<p>Merge Sort Algorithm</p>
+
+<select id="sortBy">
+    <option value="price">Price (Low to High)</option>
+    <option value="rating">Rating (High to Low)</option>
+    <option value="popularity">Popularity (High to Low)</option>
+</select>
+
+<br>
+
+<button onclick="startSort()">Start Merge Sort</button>
+<button onclick="resetData()">Reset</button>
+
+<h3>Original Products</h3>
+<div id="original"></div>
+
+<h3>Sorting Process</h3>
+<div id="output">Click Start Merge Sort</div>
+
+<h3>Sorted Products</h3>
+<div id="sorted"></div>
+
+<script>
+
+// Original Product Data
+const originalProducts = [
+    { name: "Laptop", price: 50000, rating: 4.5, popularity: 90 },
+    { name: "Mobile", price: 20000, rating: 4.2, popularity: 85 },
+    { name: "Headphones", price: 2000, rating: 4.8, popularity: 95 },
+    { name: "Smartwatch", price: 5000, rating: 4.0, popularity: 70 },
+    { name: "Keyboard", price: 1500, rating: 4.3, popularity: 60 },
+    { name: "Tablet", price: 15000, rating: 4.6, popularity: 80 }
+];
+
+let products = [...originalProducts];
+
+// Display products
+function displayProducts(data, elementId) {
+    let html = "";
+
+    data.forEach(product => {
+        html += `
+            <div class="product">
+                <b>${product.name}</b><br>
+                Price: ₹${product.price}<br>
+                Rating: ${product.rating}<br>
+                Popularity: ${product.popularity}
+            </div>
+        `;
+    });
+
+    document.getElementById(elementId).innerHTML = html;
+}
+
+// Merge Sort
+function mergeSort(arr, key, descending = false) {
+
+    if (arr.length <= 1) {
+        return arr;
+    }
+
+    let mid = Math.floor(arr.length / 2);
+
+    let left = mergeSort(arr.slice(0, mid), key, descending);
+    let right = mergeSort(arr.slice(mid), key, descending);
+
+    return merge(left, right, key, descending);
+}
+
+// Merge two sorted arrays
+function merge(left, right, key, descending) {
+
+    let result = [];
+    let i = 0;
+    let j = 0;
+
+    while (i < left.length && j < right.length) {
+
+        let condition = descending
+            ? left[i][key] >= right[j][key]
+            : left[i][key] <= right[j][key];
+
+        if (condition) {
+            result.push(left[i]);
+            i++;
+        } else {
+            result.push(right[j]);
+            j++;
+        }
+    }
+
+    return result.concat(left.slice(i)).concat(right.slice(j));
+}
+
+// Start sorting
+function startSort() {
+
+    let key = document.getElementById("sortBy").value;
+
+    let descending = key !== "price";
+
+    let sortedProducts = mergeSort(
+        [...originalProducts],
+        key,
+        descending
+    );
+
+    document.getElementById("output").innerHTML =
+        "Merge Sort completed successfully!";
+
+    displayProducts(sortedProducts, "sorted");
+}
+
+// Reset
+function resetData() {
+
+    products = [...originalProducts];
+
+    document.getElementById("output").innerHTML =
+        "Click Start Merge Sort";
+
+    document.getElementById("sorted").innerHTML = "";
+
+    displayProducts(originalProducts, "original");
+}
+
+// Initial display
+displayProducts(originalProducts, "original");
+
+</script>
+
+</body>
+</html>
